@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ title or "Firetop: Reawakened" }}{% endblock %}</title>
+    <meta name="description" content="Firetop: Reawakened - a cursed AI fantasy gamebook">
+    <meta name="theme-color" content="#0b0908">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Cinematic serif + readable UI serif -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Crimson+Text:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    <div class="world">
+        <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+        <div class="bg-layer bg-layer-1" aria-hidden="true"></div>
+        <div class="bg-layer bg-layer-2" aria-hidden="true"></div>
+        <div class="bg-layer bg-layer-3" aria-hidden="true"></div>
+
+        <div class="fog fog-back" aria-hidden="true"></div>
+        <div class="fog fog-mid" aria-hidden="true"></div>
+        <div class="fog fog-front" aria-hidden="true"></div>
+
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="screen-noise" aria-hidden="true"></div>
+
+        <header class="topbar">
+            <a class="brand" href="{{ url_for('main.landing') }}">
+                <span class="brand-kicker">Cursed Gamebook</span>
+                <span class="brand-title">Firetop: Reawakened</span>
+            </a>
+
+            <div class="topbar-actions">
+                <button
+                    type="button"
+                    id="audio-toggle"
+                    class="sound-toggle"
+                    data-audio-default="off"
+                    aria-pressed="false"
+                    aria-label="Toggle ambient sound"
+                    title="Ambient sound">
+                    <span class="sound-toggle__icon">◉</span>
+                    <span class="sound-toggle__label">Ambience Off</span>
+                </button>
+            </div>
+        </header>
+
+        <audio id="ambient-audio" loop preload="none">
+            <source src="{{ url_for('static', filename='audio/ambient-firetop.mp3') }}" type="audio/mpeg">
+        </audio>
+        <audio id="sfx-click" preload="auto">
+        <source src="{{ url_for('static', filename='audio/click.mp3') }}" type="audio/mpeg">
+        </audio>
+
+        <audio id="sfx-hover" preload="auto">
+        <source src="{{ url_for('static', filename='audio/hover.mp3') }}" type="audio/mpeg">
+        </audio>
+
+        <audio id="sfx-transition" preload="auto">
+        <source src="{{ url_for('static', filename='audio/transition.mp3') }}" type="audio/mpeg">
+        </audio>
+
+        <audio id="sfx-event" preload="auto">
+        <source src="{{ url_for('static', filename='audio/event.mp3') }}" type="audio/mpeg">
+        </audio>
+
+        <main class="app-shell">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        document.documentElement.classList.remove('no-js');
+        document.documentElement.classList.add('js');
+    </script>
+    <script src="{{ url_for('static', filename='js/game.js') }}" defer></script>
+    {% block scripts %}{% endblock %}
+
+    <div id="loading-overlay" class="loading-overlay" aria-hidden="true">
+    <div class="loading-overlay__backdrop"></div>
+
+    <div class="loading-overlay__content">
+        <div class="loading-rune"></div>
+
+        <p class="loading-kicker">Firetop Mountain stirs...</p>
+        <h2 class="loading-title">The next scene is being woven</h2>
+        <p class="loading-text" id="loading-text">
+            Ink gathers. Smoke thickens. The mountain remembers.
+        </p>
+    </div>
+</div>
+</body>
+</html>

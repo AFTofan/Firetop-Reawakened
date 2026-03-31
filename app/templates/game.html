@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title or "Firetop: Reawakened" }}{% endblock %}
+{% block body_class %}
+game-page
+{% if not started %} state-start{% endif %}
+{% if "Runic" in (title or "") or "Encounter" in (title or "") or "Battle" in (title or "") %} state-event{% endif %}
+{% if "Outcome" in (title or "") %} state-outcome{% endif %}
+{% if "ended" in (title or "") or "perished" in (description or "") %} state-death{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="game-layout fade-stage is-visible" id="scene-root">
+    <aside class="panel panel--side panel--left">
+        <section class="panel-card crest-card">
+            <div class="crest-card__header">
+                <span class="panel-kicker">Adventurer</span>
+                <h2 class="panel-title">{{ player_name if player_name else "Nameless Soul" }}</h2>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-box">
+                    <span class="stat-label">Level</span>
+                    <span class="stat-value">{{ level or 1 }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Skill</span>
+                    <span class="stat-value">{{ skill }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Stamina</span>
+                    <span class="stat-value">{{ stamina }}</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Path</span>
+                    <span class="stat-value stat-value--small">{{ path if path else "Unbound" }}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-card__head">
+                <span class="panel-kicker">Runes</span>
+                <h3 class="panel-title panel-title--sm">Rune Marks</h3>
+            </div>
+
+            <div class="rune-list">
+                <div class="rune-row"><span>Fire</span><strong>{{ runes.get('Fire', 0) }}</strong></div>
+                <div class="rune-row"><span>Shadow</span><strong>{{ runes.get('Shadow', 0) }}</strong></div>
+                <div class="rune-row"><span>Mountain</span><strong>{{ runes.get('Mountain', 0) }}</strong></div>
+                <div class="rune-row"><span>Mind</span><strong>{{ runes.get('Mind', 0) }}</strong></div>
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-card__head">
+                <span class="panel-kicker">Profile</span>
+                <h3 class="panel-title panel-title--sm">Run Record</h3>
+            </div>
+
+            <div class="meta-list">
+                <div class="meta-row"><span>Total runs</span><strong>{{ profile_total_runs or 0 }}</strong></div>
+                <div class="meta-row"><span>Deaths</span><strong>{{ profile_deaths or 0 }}</strong></div>
+                <div class="meta-row"><span>Highest level</span><strong>{{ profile_highest_level or 1 }}</strong></div>
+            </div>
+        </section>
+
+        <section class="panel-card panel-card--settings">
+            <div class="panel-card__head">
+                <span class="panel-kicker">Settings</span>
+                <h3 class="panel-title panel-title--sm">Presentation</h3>
+            </div>
+
+            <form action="{{ url_for('main.toggle_images') }}" method="post" class="toggle-form">
+                <label class="switch-row">
+                    <input type="checkbox" name="text_only" value="1" {% if not images_enabled %}checked{% endif %}>
+                    <span>Text-only mode</span>
+                </label>
+                <button type="submit" class="minor-button">Apply</button>
+            </form>
+
+            <a href="{{ url_for('main.play', new=1) }}" class="minor-button minor-button--danger">New Run</a>
+        </section>
+    </aside>
+
+    <section class="panel panel--center">
+        <div class="scene-frame {% if image %}scene-frame--with-image{% else %}scene-frame--no-image{% endif %}">
+            {% set is_event = ("Runic" in (title or "")) or ("Encounter" in (title or "")) or ("Battle" in (title or "")) %}
+            {% set is_outcome = ("Outcome" in (title or "")) %}
+            {% set is_death = ("ended" in (title or "")) or ("perished" in (description or "")) %}
+
+            <div class="scene-banner
+                {% if is_death %}scene-banner--death
+                {% elif is_event %}scene-banner--event
+                {% elif is_outcome %}scene-banner--outcome
+                {% else %}scene-banner--scene{% endif %}">
+                {% if is_death %}
+                    <span class="scene-banner__label">The Mountain Claims You</span>
+                {% elif is_event %}
+                    <span class="scene-banner__label">Cinematic Event</span>
+                {% elif is_outcome %}
+                    <span class="scene-banner__label">Consequence</span>
+                {% else %}
+                    <span class="scene-banner__label">Current Scene</span>
+                {% endif %}
+            </div>
+
+            <header class="scene-header">
+                <p class="scene-header__kicker">Firetop Mountain</p>
+                <h1 class="scene-title">{{ title }}</h1>
+            </header>
+
+            {% if image %}
+            <figure class="art-frame">
+                <div class="art-frame__inner">
+                    <img
+                        src="{{ image }}"
+                        alt="{{ title }}"
+                        class="scene-image js-fade-image"
+                        loading="lazy">
+                </div>
+            </figure>
+            {% endif %}
+
+            <article class="scene-parchment">
+                <div class="scene-parchment__inner">
+                    <p class="scene-description">{{ description }}</p>
+
+                    {% if message %}
+                    <div class="scene-message">
+                        {{ message }}
+                    </div>
+                    {% endif %}
+                </div>
+            </article>
+
+            {% if started and options %}
+            <section class="choices-block">
+                <h2 class="choices-title">Choose your response</h2>
+                <form method="post" class="choice-form js-scene-form">
+                    <div class="choice-list">
+                        {% for key, value in options.items() %}
+                        <button type="submit" name="choice" value="{{ key }}" class="choice-button">
+                            <span class="choice-button__index">{{ loop.index }}</span>
+                            <span class="choice-button__text">{{ value }}</span>
+                        </button>
+                        {% endfor %}
+                    </div>
+                </form>
+            </section>
+            {% endif %}
+
+            {% if not started %}
+            <section class="action-block action-block--start">
+                <h2 class="choices-title">Begin a new descent</h2>
+                <form method="post" class="start-form js-scene-form">
+                    <label for="player_name" class="sr-only">Player name</label>
+                    <div class="action-bar">
+                        <input
+                            id="player_name"
+                            type="text"
+                            name="player_name"
+                            maxlength="40"
+                            placeholder="Enter your name..."
+                            class="action-input"
+                            autocomplete="off"
+                            required>
+                        <button type="submit" class="act-button">Enter</button>
+                    </div>
+                </form>
+            </section>
+            {% endif %}
+
+            {% if started and not options %}
+            <section class="action-block">
+                <h2 class="choices-title">What will you do?</h2>
+
+                {% if suggested_actions %}
+                <div class="suggestions-wrap">
+                    {% for action in suggested_actions %}
+                    <button
+                        type="button"
+                        class="suggestion-chip"
+                        data-suggestion="{{ action|e }}">
+                        {{ action }}
+                    </button>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if "ended" not in (title or "") %}
+                <form method="post" class="action-form js-scene-form">
+                    <div class="action-bar">
+                        <input
+                            id="text_action"
+                            type="text"
+                            name="text_action"
+                            class="action-input"
+                            placeholder="I step toward the altar..."
+                            autocomplete="off"
+                            required>
+                        <button type="submit" class="act-button">Act</button>
+                    </div>
+                </form>
+                {% endif %}
+            </section>
+            {% endif %}
+        </div>
+    </section>
+
+    <aside class="panel panel--side panel--right">
+        <section class="panel-card codex-card">
+            <div class="panel-card__head">
+                <span class="panel-kicker">Chronicle</span>
+                <h3 class="panel-title">Codex</h3>
+            </div>
+
+            <div class="codex-scroll">
+                {% if codex %}
+                    {% for entry in codex|reverse %}
+                    <div class="codex-entry">{{ entry }}</div>
+                    {% endfor %}
+                {% else %}
+                    <div class="codex-entry codex-entry--muted">The codex is silent. Your tale has only just begun.</div>
+                {% endif %}
+            </div>
+        </section>
+
+        <section class="panel-card">
+            <div class="panel-card__head">
+                <span class="panel-kicker">Status</span>
+                <h3 class="panel-title panel-title--sm">Atmosphere</h3>
+            </div>
+
+            <div class="status-lines">
+                <div class="status-line">
+                    <span>Illustrations</span>
+                    <strong>{% if images_enabled %}Enabled{% else %}Text Only{% endif %}</strong>
+                </div>
+                <div class="status-line">
+                    <span>Suggested actions</span>
+                    <strong>{% if suggested_actions %}Ready{% else %}Awaiting scene{% endif %}</strong>
+                </div>
+                <div class="status-line">
+                    <span>Scene mode</span>
+                    <strong>
+                        {% if is_death %}Death
+                        {% elif is_event %}Event
+                        {% elif is_outcome %}Outcome
+                        {% else %}Exploration{% endif %}
+                    </strong>
+                </div>
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

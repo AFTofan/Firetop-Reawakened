@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Firetop: Reawakened{% endblock %}
+{% block body_class %}landing-page{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+{% block content %}
+<section class="landing-hero fade-stage is-visible">
+    <div class="landing-card">
+        <div class="landing-card__inner">
+            <p class="eyebrow">AI Dark Fantasy Adventure</p>
+            <h1 class="landing-title">Firetop: Reawakened</h1>
+            <p class="landing-subtitle">
+                Enter a cursed mountain of ink, smoke, runefire, and impossible choices.
+                A lost gamebook awakens again.
+            </p>
+
+            <div class="landing-actions">
+                <a href="{{ url_for('main.play') }}" class="cta-button">Enter the Mountain</a>
+            </div>
+
+            <div class="landing-notes">
+                <span>Monochrome scene art</span>
+                <span>AI-generated narration</span>
+                <span>Rune paths and boss descent</span>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
